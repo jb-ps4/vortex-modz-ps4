@@ -1,0 +1,11 @@
+#ifndef VORTEX_CONFIG_H
+#define VORTEX_CONFIG_H
+
+#define VORTEX_NAME "VORTEX MODZ"
+#define VORTEX_VERSION "0.1.0"
+#define VORTEX_FIRMWARE "14.05"
+#define VORTEX_GOLDHEN "2.4b19.2"
+
+#define VORTEX_OFFLINE_ONLY 1
+
+#endif
