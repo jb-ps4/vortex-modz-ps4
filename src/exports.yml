@@ -1,0 +1,7 @@
+name: VORTEX MODZ
+version: 0.1.0
+platform: PS4
+format: PRX
+loader: GoldHEN
+entry_point: vortex_init
+shutdown: vortex_shutdown
