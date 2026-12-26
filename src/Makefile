@@ -1,5 +1,4 @@
 CC = clang
-
 TARGET = vortex_modz
 SOURCES = main.c menu.c
 
