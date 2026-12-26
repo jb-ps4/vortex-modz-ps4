@@ -1,24 +1,47 @@
-name: VORTEX MODZ Build
+
+name: VORTEX MODZ PRX Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
-  source-check:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout VORTEX MODZ
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Check source files
+      - name: Check project structure
         run: |
-          test -f src/main.c
-          test -f src/README.md
-          echo "VORTEX MODZ source files found"
+          echo "Checking VORTEX MODZ..."
+          test -f plugin_src/vortex_modz/Makefile
+          test -f plugin_src/vortex_modz/source/main.c
+          test -f common/plugin_common.h
 
-      - name: Show build status
+      - name: Check required SDK settings
         run: |
-          echo "PS4 firmware target: 14.05"
-          echo "GoldHEN target: 2.4b19.2"
-          echo "Native PRX compilation: NOT CONFIGURED"
+          echo "OpenOrbis toolchain and GoldHEN SDK must be installed."
+          echo "Checking for build tools..."
+          command -v clang
+          command -v make
+          command -v ld.lld
+
+      - name: Build PRX
+        run: |
+          if [ -z "$OO_PS4_TOOLCHAIN" ] || [ -z "$GOLDHEN_SDK" ]; then
+            echo "SDK paths are not configured."
+            exit 1
+          fi
+          make -C plugin_src/vortex_modz
+
+      - name: Upload PRX
+        uses: actions/upload-artifact@v4
+        with:
+          name: VORTEX-MODZ-PRX
+          path: bin/plugins/**/*.prx
