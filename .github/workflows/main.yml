@@ -1,0 +1,24 @@
+name: VORTEX MODZ Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Check source files
+        run: |
+          test -f src/main.c
+          test -f src/README.md
+          echo "VORTEX MODZ source files found"
+
+      - name: Show build status
+        run: |
+          echo "PS4 firmware target: 14.05"
+          echo "GoldHEN target: 2.4b19.2"
+          echo "Native PRX compilation: NOT CONFIGURED"
