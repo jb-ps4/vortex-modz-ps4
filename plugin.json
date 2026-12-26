@@ -1,0 +1,12 @@
+{
+  "name": "VORTEX MODZ",
+  "version": "0.1.0",
+  "author": "VORTEX",
+  "platform": "PS4",
+  "format": "PRX",
+  "loader": "GoldHEN",
+  "firmware_target": "14.05",
+  "game": "GTA V",
+  "mode": "Offline Story Mode",
+  "build_status": "Development"
+}
