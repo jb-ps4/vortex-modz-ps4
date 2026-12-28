@@ -37,6 +37,7 @@ typedef struct {
 /* Menu state and navigation are platform-independent.
  * A GoldHEN input/render adapter must call these functions. */
 void vortex_menu_init(void);
+void vortex_ui_show_menu(void);
 void vortex_menu_toggle(void);
 void vortex_menu_close(void);
 void vortex_menu_move(int direction);
