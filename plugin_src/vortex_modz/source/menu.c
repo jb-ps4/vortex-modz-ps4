@@ -3,34 +3,65 @@
 static vortex_menu_state_t g_state;
 static bool g_menu_combo_was_down;
 
+/* Seren-inspired catalogue, filtered for offline Story Mode.
+ * Entries marked unavailable are labels/placeholders until native bindings exist. */
 static const vortex_menu_item_t g_player_items[] = {
     {"Player information", true},
-    {"Restore player state", false},
-    {"Movement options", false},
-    {"Defence options", false}
+    {"God mode", false},
+    {"Restore health and armour", false},
+    {"Wanted level control", false},
+    {"Super jump", false},
+    {"Movement / no-clip", false},
+    {"Run and swim speed", false},
+    {"Give weapons", false},
+    {"Infinite ammunition", false},
+    {"Remove all weapons", false},
+    {"Change player model", false},
+    {"Outfit options", false}
 };
 static const vortex_menu_item_t g_vehicle_items[] = {
     {"Vehicle information", true},
+    {"Spawn vehicle", false},
     {"Repair current vehicle", false},
-    {"Vehicle options", false},
-    {"Spawn vehicle", false}
+    {"Wash current vehicle", false},
+    {"Max vehicle upgrades", false},
+    {"Vehicle god mode", false},
+    {"Custom vehicle colours", false},
+    {"Rainbow vehicle", false},
+    {"Vehicle handling / speed", false},
+    {"Horn boost", false},
+    {"Save vehicle slot", false},
+    {"Clear vehicle slot", false}
 };
 static const vortex_menu_item_t g_world_items[] = {
     {"World information", true},
-    {"Time and weather", false},
-    {"World options", false},
-    {"Map options", false}
+    {"Teleport locations", false},
+    {"Custom waypoint teleport", false},
+    {"Weather control", false},
+    {"Time of day", false},
+    {"Gravity options", false},
+    {"Pedestrian options", false},
+    {"Spawn object", false},
+    {"Spawn pedestrian", false},
+    {"Clear spawned entities", false},
+    {"Interior locations", false},
+    {"World time scale", false}
 };
 static const vortex_menu_item_t g_heist_items[] = {
-    {"Heist information", true},
-    {"Heist setup options", false},
-    {"Crew options", false},
-    {"Replay options", false}
+    {"Story Mode heist information", true},
+    {"Replay available heists", false},
+    {"Heist outfit options", false},
+    {"Heist vehicle options", false},
+    {"Crew / approach information", false},
+    {"Mission state information", false}
 };
 static const vortex_menu_item_t g_settings_items[] = {
     {"Menu position", false},
     {"Menu scale", false},
     {"Purple theme", true},
+    {"Button layout", false},
+    {"Notifications", false},
+    {"Save menu settings", false},
     {"About VORTEX MODZ", true}
 };
 
@@ -43,7 +74,7 @@ void vortex_menu_init(void)
     g_state.visible = false;
     g_state.category = VORTEX_CATEGORY_PLAYER;
     g_state.item = 0;
-    g_state.status = "VORTEX MODZ ready";
+    g_state.status = "VORTEX MODZ ready - Story Mode";
     g_menu_combo_was_down = false;
 }
 
@@ -92,7 +123,7 @@ void vortex_menu_activate(void)
     const vortex_menu_item_t *items = vortex_menu_get_items(g_state.category, &count);
     if (!items || g_state.item >= count) return;
     if (!items[g_state.item].available) {
-        g_state.status = "Not implemented yet";
+        g_state.status = "Story Mode option listed - native action not implemented";
         return;
     }
     g_state.status = "Information option selected";
