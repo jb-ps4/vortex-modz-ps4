@@ -1,4 +1,3 @@
-
 name: VORTEX MODZ PRX Build
 
 on:
@@ -6,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - "chatgpt/**"
 
 jobs:
   build:
@@ -19,29 +19,31 @@ jobs:
 
       - name: Check project structure
         run: |
-          echo "Checking VORTEX MODZ..."
-          test -f plugin_src/vortex_modz/Makefile
+          test -f plugin_src/vortex_modz/source/Makefile
           test -f plugin_src/vortex_modz/source/main.c
           test -f common/plugin_common.h
 
-      - name: Check required SDK settings
+      - name: Check required build tools
         run: |
-          echo "OpenOrbis toolchain and GoldHEN SDK must be installed."
-          echo "Checking for build tools..."
-          command -v clang
           command -v make
+          command -v clang
           command -v ld.lld
 
       - name: Build PRX
+        env:
+          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
+          GOLDHEN_SDK: ${{ vars.GOLDHEN_SDK }}
         run: |
           if [ -z "$OO_PS4_TOOLCHAIN" ] || [ -z "$GOLDHEN_SDK" ]; then
-            echo "SDK paths are not configured."
+            echo "::error::Configure the OO_PS4_TOOLCHAIN and GOLDHEN_SDK repository variables with valid runner paths."
             exit 1
           fi
-          make -C plugin_src/vortex_modz
+          make -C plugin_src/vortex_modz -f source/Makefile
 
       - name: Upload PRX
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: VORTEX-MODZ-PRX
           path: bin/plugins/**/*.prx
+          if-no-files-found: error
