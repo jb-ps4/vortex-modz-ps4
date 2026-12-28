@@ -8,6 +8,11 @@
 #define VORTEX_MENU_CATEGORY_COUNT 5
 #define VORTEX_MENU_ITEMS_PER_CATEGORY 4
 
+/* DualShock 4 ScePadData button bits. */
+#define VORTEX_BUTTON_L1 UINT32_C(0x00000400)
+#define VORTEX_BUTTON_R1 UINT32_C(0x00000800)
+#define VORTEX_BUTTON_MENU_COMBO (VORTEX_BUTTON_L1 | VORTEX_BUTTON_R1)
+
 typedef enum {
     VORTEX_CATEGORY_PLAYER = 0,
     VORTEX_CATEGORY_VEHICLE,
@@ -36,6 +41,9 @@ void vortex_menu_close(void);
 void vortex_menu_move(int direction);
 void vortex_menu_change_category(int direction);
 void vortex_menu_activate(void);
+/* Feed the current ScePadData.buttons bitmask from the game input adapter.
+ * A rising L1+R1 chord toggles the menu once per press. */
+void vortex_menu_handle_buttons(uint32_t buttons);
 vortex_menu_state_t vortex_menu_get_state(void);
 const char *vortex_menu_category_name(uint8_t category);
 const vortex_menu_item_t *vortex_menu_get_items(uint8_t category, size_t *count);
