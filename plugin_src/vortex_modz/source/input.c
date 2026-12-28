@@ -38,9 +38,8 @@ static void vortex_process_pad(ScePadData *pad)
 
 static int32_t scePadRead_hook(int32_t handle, ScePadData *data, int32_t count)
 {
-    const int32_t result = HOOK_CONTINUE(
-        scePadRead, int32_t (*)(int32_t, ScePadData *, int32_t),
-        handle, data, count);
+    /* Match GoldHEN's gamepad_helper: call the patched Ext entry point directly. */
+    const int32_t result = scePadReadExt(handle, data, count);
     if (result > 0 && data) {
         for (int32_t i = 0; i < result; ++i)
             vortex_process_pad(&data[i]);
@@ -50,8 +49,8 @@ static int32_t scePadRead_hook(int32_t handle, ScePadData *data, int32_t count)
 
 static int32_t scePadReadState_hook(int32_t handle, ScePadData *data)
 {
-    const int32_t result = HOOK_CONTINUE(
-        scePadReadState, int32_t (*)(int32_t, ScePadData *), handle, data);
+    /* Match GoldHEN's gamepad_helper: call the original Ext function. */
+    const int32_t result = scePadReadStateExt(handle, data);
     if (result == 0 && data)
         vortex_process_pad(data);
     return result;
@@ -63,8 +62,11 @@ int vortex_input_init(void)
 
     char module_path[256];
     int module_handle = 0;
-    snprintf(module_path, sizeof(module_path), "/%08X/common/lib/libScePad.sprx",
-             (unsigned int)sceKernelGetFsSandboxRandomWord());
+    const char *sandbox_word = sceKernelGetFsSandboxRandomWord();
+    if (!sandbox_word || !sandbox_word[0])
+        return -1;
+    snprintf(module_path, sizeof(module_path), "/%s/common/lib/libScePad.sprx",
+             sandbox_word);
     if (sys_dynlib_load_prx(module_path, &module_handle) < 0)
         return -1;
 
