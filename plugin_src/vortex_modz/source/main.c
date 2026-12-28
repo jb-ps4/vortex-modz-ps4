@@ -34,7 +34,6 @@ VORTEX_EXPORT int32_t plugin_unload(int32_t argc, const char *argv[])
     (void)argc;
     (void)argv;
     vortex_input_shutdown();
-    vortex_input_shutdown();
     vortex_menu_close();
     return 0;
 }
@@ -51,6 +50,7 @@ VORTEX_HIDDEN s32 module_stop(s64 argc, const void *args)
 {
     (void)argc;
     (void)args;
+    vortex_input_shutdown();
     vortex_menu_close();
     return 0;
 }
