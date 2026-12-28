@@ -20,17 +20,18 @@ jobs:
           repository: GoldHEN/GoldHEN_Plugins_SDK
           path: .goldhen-sdk
 
-      - name: Build VORTEX MODZ with OpenOrbis
-        uses: OpenOrbis/toolchain-action@main
-        with:
-          version: v0.5.1
-          command: |
-            set -e
-            export GOLDHEN_SDK="$GITHUB_WORKSPACE/.goldhen-sdk"
-            make -C "$GOLDHEN_SDK"
-            make -C plugin_src/vortex_modz -f source/Makefile
-            mkdir -p bin/plugins
-            find bin/plugins -type f -name '*.prx' -print
+      - name: Build VORTEX MODZ inside OpenOrbis container
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            -e GOLDHEN_SDK=/workspace/.goldhen-sdk \
+            openorbisofficial/toolchain:v0.5.1 \
+            bash -lc 'set -e
+              make -C "$GOLDHEN_SDK"
+              make -C plugin_src/vortex_modz -f source/Makefile
+              mkdir -p bin/plugins
+              find bin/plugins -type f -name "*.prx" -print'
 
       - name: Upload PRX
         uses: actions/upload-artifact@v4
