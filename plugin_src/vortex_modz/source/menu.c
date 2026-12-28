@@ -1,6 +1,7 @@
 #include "vortex_menu.h"
 
 static vortex_menu_state_t g_state;
+static bool g_menu_combo_was_down;
 
 static const vortex_menu_item_t g_player_items[] = {
     {"Player information", true},
@@ -43,12 +44,21 @@ void vortex_menu_init(void)
     g_state.category = VORTEX_CATEGORY_PLAYER;
     g_state.item = 0;
     g_state.status = "VORTEX MODZ ready";
+    g_menu_combo_was_down = false;
 }
 
 void vortex_menu_toggle(void)
 {
     g_state.visible = !g_state.visible;
     g_state.status = g_state.visible ? "Menu opened" : "Menu closed";
+}
+
+void vortex_menu_handle_buttons(uint32_t buttons)
+{
+    const bool combo_down = (buttons & VORTEX_BUTTON_MENU_COMBO) == VORTEX_BUTTON_MENU_COMBO;
+    if (combo_down && !g_menu_combo_was_down)
+        vortex_menu_toggle();
+    g_menu_combo_was_down = combo_down;
 }
 
 void vortex_menu_close(void)
