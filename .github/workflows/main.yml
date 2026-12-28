@@ -10,20 +10,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout VORTEX MODZ
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
-      - name: Check project structure
+      - name: Verify source layout
         run: |
           test -f plugin_src/vortex_modz/source/Makefile
           test -f plugin_src/vortex_modz/source/main.c
-          test -f common/plugin_common.h
+          test -f plugin_src/vortex_modz/source/menu.c
+          test -f plugin_src/vortex_modz/source/include/vortex_menu.h
 
-      - name: Check required build tools
+      - name: Verify build tools
         run: |
           command -v make
           command -v clang
@@ -34,10 +32,8 @@ jobs:
           OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
           GOLDHEN_SDK: ${{ vars.GOLDHEN_SDK }}
         run: |
-          if [ -z "$OO_PS4_TOOLCHAIN" ] || [ -z "$GOLDHEN_SDK" ]; then
-            echo "::error::Configure the OO_PS4_TOOLCHAIN and GOLDHEN_SDK repository variables with valid runner paths."
-            exit 1
-          fi
+          test -d "$OO_PS4_TOOLCHAIN" || { echo "::error::OO_PS4_TOOLCHAIN must point to an installed OpenOrbis toolchain on the runner."; exit 1; }
+          test -d "$GOLDHEN_SDK" || { echo "::error::GOLDHEN_SDK must point to an installed GoldHEN SDK on the runner."; exit 1; }
           make -C plugin_src/vortex_modz -f source/Makefile
 
       - name: Upload PRX
