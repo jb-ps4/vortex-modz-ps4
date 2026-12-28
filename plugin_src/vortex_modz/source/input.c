@@ -63,8 +63,8 @@ int vortex_input_init(void)
 
     char module_path[256];
     int module_handle = 0;
-    snprintf(module_path, sizeof(module_path), "/%s/common/lib/libScePad.sprx",
-             sceKernelGetFsSandboxRandomWord());
+    snprintf(module_path, sizeof(module_path), "/%08X/common/lib/libScePad.sprx",
+             (unsigned int)sceKernelGetFsSandboxRandomWord());
     if (sys_dynlib_load_prx(module_path, &module_handle) < 0)
         return -1;
 
