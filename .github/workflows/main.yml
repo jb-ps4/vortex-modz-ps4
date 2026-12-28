@@ -1,4 +1,3 @@
-
 name: VORTEX MODZ PRX Build
 
 on:
@@ -6,42 +5,60 @@ on:
   push:
     branches:
       - main
+      - "chatgpt/**"
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout VORTEX MODZ
         uses: actions/checkout@v4
+
+      - name: Checkout GoldHEN Plugin SDK
+        uses: actions/checkout@v4
         with:
-          submodules: recursive
+          repository: GoldHEN/GoldHEN_Plugins_SDK
+          path: .goldhen-sdk
 
-      - name: Check project structure
-        run: |
-          echo "Checking VORTEX MODZ..."
-          test -f plugin_src/vortex_modz/Makefile
-          test -f plugin_src/vortex_modz/source/main.c
-          test -f common/plugin_common.h
+      - name: Checkout create-fself
+        uses: actions/checkout@v4
+        with:
+          repository: OpenOrbis/create-fself
+          path: create-fself
 
-      - name: Check required SDK settings
-        run: |
-          echo "OpenOrbis toolchain and GoldHEN SDK must be installed."
-          echo "Checking for build tools..."
-          command -v clang
-          command -v make
-          command -v ld.lld
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
 
-      - name: Build PRX
+      - name: Build create-fself
+        working-directory: create-fself/cmd/create-fself
         run: |
-          if [ -z "$OO_PS4_TOOLCHAIN" ] || [ -z "$GOLDHEN_SDK" ]; then
-            echo "SDK paths are not configured."
-            exit 1
-          fi
-          make -C plugin_src/vortex_modz
+          mkdir -p "$GITHUB_WORKSPACE/.tools"
+          go build -o "$GITHUB_WORKSPACE/.tools/create-fself" -modfile=go-linux.mod
+
+      - name: Prepare SDK permissions
+        run: chmod -R u+rwX .goldhen-sdk
+
+      - name: Build VORTEX MODZ inside OpenOrbis container
+        run: |
+          docker run --rm --user 0:0 \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            -e GOLDHEN_SDK=/workspace/.goldhen-sdk \
+            openorbisofficial/toolchain:v0.5.1 \
+            bash -lc 'set -e
+              if ! command -v llvm-ar >/dev/null 2>&1; then apt-get update && apt-get install -y llvm; fi
+              mkdir -p /lib/OpenOrbisSDK/bin/linux
+              cp /workspace/.tools/create-fself /lib/OpenOrbisSDK/bin/linux/create-fself
+              chmod +x /lib/OpenOrbisSDK/bin/linux/create-fself
+              make -C "$GOLDHEN_SDK"
+              make -C plugin_src/vortex_modz -f source/Makefile
+              find bin/plugins -type f -name "*.prx" -print'
 
       - name: Upload PRX
         uses: actions/upload-artifact@v4
         with:
           name: VORTEX-MODZ-PRX
           path: bin/plugins/**/*.prx
+          if-no-files-found: error
