@@ -97,6 +97,7 @@ void vortex_menu_toggle(void)
 {
     g_state.visible = !g_state.visible;
     g_state.status = g_state.visible ? "Menu opened" : "Menu closed";
+    vortex_ui_show_menu();
 }
 
 void vortex_menu_handle_buttons(uint32_t buttons)
@@ -120,6 +121,7 @@ void vortex_menu_move(int direction)
     if (count == 0 || direction == 0) return;
     if (direction > 0) g_state.item = (uint8_t)((g_state.item + 1) % count);
     else g_state.item = (uint8_t)((g_state.item + count - 1) % count);
+    if (g_state.visible) vortex_ui_show_menu();
 }
 
 void vortex_menu_change_category(int direction)
@@ -130,6 +132,7 @@ void vortex_menu_change_category(int direction)
     else
         g_state.category = (uint8_t)((g_state.category + VORTEX_MENU_CATEGORY_COUNT - 1) % VORTEX_MENU_CATEGORY_COUNT);
     g_state.item = 0;
+    if (g_state.visible) vortex_ui_show_menu();
 }
 
 void vortex_menu_activate(void)
@@ -139,9 +142,11 @@ void vortex_menu_activate(void)
     if (!items || g_state.item >= count) return;
     if (!items[g_state.item].available) {
         g_state.status = "Story Mode option listed - native action not implemented";
+        vortex_ui_show_menu();
         return;
     }
     g_state.status = "Information option selected";
+    vortex_ui_show_menu();
 }
 
 vortex_menu_state_t vortex_menu_get_state(void)
