@@ -1,24 +1,13 @@
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>
+#include "plugin_common.h"
 #include "vortex_menu.h"
 
-/* PS4 system notification request used as a safe first UI surface.
- * This is a transient toast, not a persistent in-game graphics renderer. */
-typedef struct {
-    char reserved[45];
-    char message[3075];
-} vortex_notification_t;
-
-extern int32_t sceKernelSendNotificationRequest(int32_t device,
-    vortex_notification_t *request, size_t size, int32_t flags);
-
+/* Use GoldHEN's supported notification helper instead of calling the
+ * kernel notification syscall with a hand-built request structure. */
 static void vortex_ui_notify(const char *message)
 {
-    vortex_notification_t note;
-    memset(&note, 0, sizeof(note));
-    snprintf(note.message, sizeof(note.message), "%s", message);
-    sceKernelSendNotificationRequest(0, &note, sizeof(note), 0);
+    NotifyStatic(TEX_ICON_SYSTEM, message);
 }
 
 void vortex_ui_notify_startup(int input_status)
@@ -41,10 +30,9 @@ void vortex_ui_show_menu(void)
     size_t count = 0;
     const vortex_menu_item_t *items = vortex_menu_get_items(state.category, &count);
     const char *selected = (items && state.item < count) ? items[state.item].name : "(none)";
-    vortex_notification_t note;
-    memset(&note, 0, sizeof(note));
-    snprintf(note.message, sizeof(note.message),
+    char message[256];
+    snprintf(message, sizeof(message),
         "VORTEX MODZ  |  STORY MODE\n%s\n> %s\nL1+R1 close | D-pad select | L/R category",
         vortex_menu_category_name(state.category), selected);
-    sceKernelSendNotificationRequest(0, &note, sizeof(note), 0);
+    vortex_ui_notify(message);
 }
