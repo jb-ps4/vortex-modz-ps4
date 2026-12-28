@@ -3,6 +3,7 @@
 
 int vortex_input_init(void);
 void vortex_input_shutdown(void);
+void vortex_ui_startup_status(int input_status);
 
 #if defined(__clang__) || defined(__GNUC__)
 #define VORTEX_EXPORT __attribute__((visibility("default")))
@@ -26,7 +27,9 @@ VORTEX_EXPORT int32_t plugin_load(int32_t argc, const char *argv[])
     (void)argc;
     (void)argv;
     vortex_menu_init();
-    return vortex_input_init();
+    int status = vortex_input_init();
+    vortex_ui_startup_status(status);
+    return status;
 }
 
 VORTEX_EXPORT int32_t plugin_unload(int32_t argc, const char *argv[])

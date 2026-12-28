@@ -34,3 +34,17 @@ void vortex_ui_show_menu(void)
         vortex_menu_category_name(state.category), selected);
     sceKernelSendNotificationRequest(0, &note, sizeof(note), 0);
 }
+
+void vortex_ui_startup_status(int input_status)
+{
+    vortex_notification_t note;
+    memset(&note, 0, sizeof(note));
+    if (input_status == 0) {
+        snprintf(note.message, sizeof(note.message),
+                 "VORTEX MODZ\nPlugin started - controller hook ready");
+    } else {
+        snprintf(note.message, sizeof(note.message),
+                 "VORTEX MODZ\nPlugin started, controller hook FAILED");
+    }
+    sceKernelSendNotificationRequest(0, &note, sizeof(note), 0);
+}
