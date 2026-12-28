@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define VORTEX_MENU_CATEGORY_COUNT 5
+#define VORTEX_MENU_CATEGORY_COUNT 6
 #define VORTEX_MENU_ITEMS_PER_CATEGORY 4
 
 /* DualShock 4 ScePadData button bits. */
@@ -18,7 +18,8 @@ typedef enum {
     VORTEX_CATEGORY_VEHICLE,
     VORTEX_CATEGORY_WORLD,
     VORTEX_CATEGORY_HEIST,
-    VORTEX_CATEGORY_SETTINGS
+    VORTEX_CATEGORY_SETTINGS,
+    VORTEX_CATEGORY_OUTFITS
 } vortex_category_t;
 
 typedef struct {
