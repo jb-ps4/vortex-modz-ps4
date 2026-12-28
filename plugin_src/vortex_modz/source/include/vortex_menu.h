@@ -39,6 +39,7 @@ typedef struct {
 void vortex_menu_init(void);
 void vortex_ui_show_menu(void);
 void vortex_ui_notify_startup(int input_status);
+void vortex_ui_notify_input(const char *message);
 void vortex_menu_toggle(void);
 void vortex_menu_close(void);
 void vortex_menu_move(int direction);
