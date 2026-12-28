@@ -24,10 +24,17 @@ static void vortex_ui_notify(const char *message)
 void vortex_ui_notify_startup(int input_status)
 {
     if (input_status == 0) {
-        vortex_ui_notify("VORTEX MODZ\nPlugin started - controller hook installed");
+        vortex_ui_notify("VORTEX MODZ\nInput hook armed - waiting for controller data");
     } else {
-        vortex_ui_notify("VORTEX MODZ\nPlugin started - controller hook FAILED");
+        char message[128];
+        snprintf(message, sizeof(message), "VORTEX MODZ\nInput hook setup failed (%d)", input_status);
+        vortex_ui_notify(message);
     }
+}
+
+void vortex_ui_notify_input(const char *message)
+{
+    vortex_ui_notify(message);
 }
 
 void vortex_ui_show_menu(void)
