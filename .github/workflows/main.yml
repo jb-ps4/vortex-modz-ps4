@@ -20,9 +20,12 @@ jobs:
           repository: GoldHEN/GoldHEN_Plugins_SDK
           path: .goldhen-sdk
 
+      - name: Prepare SDK permissions
+        run: chmod -R u+rwX .goldhen-sdk
+
       - name: Build VORTEX MODZ inside OpenOrbis container
         run: |
-          docker run --rm \
+          docker run --rm --user 0:0 \
             -v "$GITHUB_WORKSPACE:/workspace" \
             -w /workspace \
             -e GOLDHEN_SDK=/workspace/.goldhen-sdk \
