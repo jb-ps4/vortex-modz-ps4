@@ -14,30 +14,25 @@ jobs:
       - name: Checkout VORTEX MODZ
         uses: actions/checkout@v4
 
-      - name: Verify source layout
-        run: |
-          test -f plugin_src/vortex_modz/source/Makefile
-          test -f plugin_src/vortex_modz/source/main.c
-          test -f plugin_src/vortex_modz/source/menu.c
-          test -f plugin_src/vortex_modz/source/include/vortex_menu.h
+      - name: Checkout GoldHEN Plugin SDK
+        uses: actions/checkout@v4
+        with:
+          repository: GoldHEN/GoldHEN_Plugins_SDK
+          path: .goldhen-sdk
 
-      - name: Verify build tools
-        run: |
-          command -v make
-          command -v clang
-          command -v ld.lld
-
-      - name: Build PRX
-        env:
-          OO_PS4_TOOLCHAIN: ${{ vars.OO_PS4_TOOLCHAIN }}
-          GOLDHEN_SDK: ${{ vars.GOLDHEN_SDK }}
-        run: |
-          test -d "$OO_PS4_TOOLCHAIN" || { echo "::error::OO_PS4_TOOLCHAIN must point to an installed OpenOrbis toolchain on the runner."; exit 1; }
-          test -d "$GOLDHEN_SDK" || { echo "::error::GOLDHEN_SDK must point to an installed GoldHEN SDK on the runner."; exit 1; }
-          make -C plugin_src/vortex_modz -f source/Makefile
+      - name: Build VORTEX MODZ with OpenOrbis
+        uses: OpenOrbis/toolchain-action@main
+        with:
+          version: v0.5.1
+          command: |
+            set -e
+            export GOLDHEN_SDK="$GITHUB_WORKSPACE/.goldhen-sdk"
+            make -C "$GOLDHEN_SDK"
+            make -C plugin_src/vortex_modz -f source/Makefile
+            mkdir -p bin/plugins
+            find bin/plugins -type f -name '*.prx' -print
 
       - name: Upload PRX
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: VORTEX-MODZ-PRX
