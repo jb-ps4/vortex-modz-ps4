@@ -1,37 +1,51 @@
-
-#include <stdio.h>
-#include <stddef.h>
 #include <stdint.h>
+#include "vortex_menu.h"
 
-#include "plugin_common.h"
+#if defined(__clang__) || defined(__GNUC__)
+#define VORTEX_EXPORT __attribute__((visibility("default")))
+#define VORTEX_HIDDEN __attribute__((visibility("hidden")))
+#else
+#define VORTEX_EXPORT
+#define VORTEX_HIDDEN
+#endif
 
-attr_public const char *g_pluginName = "VORTEX MODZ";
-attr_public const char *g_pluginDesc = "VORTEX MODZ PS4 Plugin";
-attr_public const char *g_pluginAuth = "VORTEX MODZ";
-attr_public uint32_t g_pluginVersion = 0x00000100;
+typedef int32_t s32;
+typedef int64_t s64;
 
-int32_t attr_public plugin_load(int32_t argc, const char* argv[])
+VORTEX_EXPORT const char *g_pluginName = "VORTEX MODZ";
+VORTEX_EXPORT const char *g_pluginDesc = "Offline GTA V Story Mode menu framework";
+VORTEX_EXPORT const char *g_pluginAuth = "VORTEX MODZ";
+VORTEX_EXPORT uint32_t g_pluginVersion = 0x00000100;
+
+/* GoldHEN-compatible plugin lifecycle entry points. */
+VORTEX_EXPORT int32_t plugin_load(int32_t argc, const char *argv[])
 {
-    final_printf("[VORTEX MODZ] Plugin Started.\n");
-    final_printf("[VORTEX MODZ] Version 1.00\n");
-
-    NotifyStatic(TEX_ICON_SYSTEM, "VORTEX MODZ Loaded!");
-
+    (void)argc;
+    (void)argv;
+    vortex_menu_init();
     return 0;
 }
 
-int32_t attr_public plugin_unload(int32_t argc, const char* argv[])
+VORTEX_EXPORT int32_t plugin_unload(int32_t argc, const char *argv[])
 {
-    final_printf("[VORTEX MODZ] Plugin Unloaded.\n");
+    (void)argc;
+    (void)argv;
+    vortex_menu_close();
     return 0;
 }
 
-s32 attr_module_hidden module_start(s64 argc, const void *args)
+VORTEX_HIDDEN s32 module_start(s64 argc, const void *args)
 {
+    (void)argc;
+    (void)args;
+    vortex_menu_init();
     return 0;
 }
 
-s32 attr_module_hidden module_stop(s64 argc, const void *args)
+VORTEX_HIDDEN s32 module_stop(s64 argc, const void *args)
 {
+    (void)argc;
+    (void)args;
+    vortex_menu_close();
     return 0;
 }
