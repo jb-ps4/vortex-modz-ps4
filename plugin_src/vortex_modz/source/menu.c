@@ -55,6 +55,16 @@ static const vortex_menu_item_t g_heist_items[] = {
     {"Crew / approach information", false},
     {"Mission state information", false}
 };
+static const vortex_menu_item_t g_outfit_items[] = {
+    {"Franklin - Streetwear", false},
+    {"Franklin - Smart casual", false},
+    {"Michael - Classic suit", false},
+    {"Michael - Casual", false},
+    {"Trevor - Desert survivor", false},
+    {"Trevor - Biker", false},
+    {"Save current outfit", false},
+    {"Restore saved outfit", false}
+};
 static const vortex_menu_item_t g_settings_items[] = {
     {"Menu position", false},
     {"Menu scale", false},
@@ -66,7 +76,7 @@ static const vortex_menu_item_t g_settings_items[] = {
 };
 
 static const char *const g_category_names[VORTEX_MENU_CATEGORY_COUNT] = {
-    "PLAYER", "VEHICLE", "WORLD", "HEIST", "SETTINGS"
+    "PLAYER", "VEHICLE", "WORLD", "HEIST", "SETTINGS", "OUTFITS"
 };
 
 void vortex_menu_init(void)
@@ -150,6 +160,7 @@ const vortex_menu_item_t *vortex_menu_get_items(uint8_t category, size_t *count)
         case VORTEX_CATEGORY_WORLD: items = g_world_items; n = sizeof(g_world_items)/sizeof(g_world_items[0]); break;
         case VORTEX_CATEGORY_HEIST: items = g_heist_items; n = sizeof(g_heist_items)/sizeof(g_heist_items[0]); break;
         case VORTEX_CATEGORY_SETTINGS: items = g_settings_items; n = sizeof(g_settings_items)/sizeof(g_settings_items[0]); break;
+        case VORTEX_CATEGORY_OUTFITS: items = g_outfit_items; n = sizeof(g_outfit_items)/sizeof(g_outfit_items[0]); break;
         default: break;
     }
     if (count) *count = n;
