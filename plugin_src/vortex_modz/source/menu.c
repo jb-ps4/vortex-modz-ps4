@@ -56,14 +56,19 @@ static const vortex_menu_item_t g_heist_items[] = {
     {"Mission state information", false}
 };
 static const vortex_menu_item_t g_outfit_items[] = {
-    {"Franklin - Streetwear", false},
-    {"Franklin - Smart casual", false},
-    {"Michael - Classic suit", false},
-    {"Michael - Casual", false},
-    {"Trevor - Desert survivor", false},
-    {"Trevor - Biker", false},
-    {"Save current outfit", false},
-    {"Restore saved outfit", false}
+    /* Real names visible in the first page of amethxst.dev/gta-outfit.
+     * Gallery configs/previews are not PS4-native outfit data. */
+    {"Badsport 1 (Female)", false},
+    {"Snow (Male)", false},
+    {"DEVIL (Male)", false},
+    {"DITTY (Male)", false},
+    {"Superior - White (Male)", false},
+    {"Superior - Blue (Male)", false},
+    {"Superior - Green (Male)", false},
+    {"Superior - Orange (Male)", false},
+    {"Superior - Purple (Male)", false},
+    {"Superior - Red (Male)", false},
+    {"Open outfit gallery website", false}
 };
 static const vortex_menu_item_t g_settings_items[] = {
     {"Menu position", false},
