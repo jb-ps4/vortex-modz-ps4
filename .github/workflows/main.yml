@@ -20,6 +20,23 @@ jobs:
           repository: GoldHEN/GoldHEN_Plugins_SDK
           path: .goldhen-sdk
 
+      - name: Checkout create-fself
+        uses: actions/checkout@v4
+        with:
+          repository: OpenOrbis/create-fself
+          path: create-fself
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Build create-fself
+        working-directory: create-fself/cmd/create-fself
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.tools"
+          go build -o "$GITHUB_WORKSPACE/.tools/create-fself" -modfile=go-linux.mod
+
       - name: Prepare SDK permissions
         run: chmod -R u+rwX .goldhen-sdk
 
@@ -32,9 +49,11 @@ jobs:
             openorbisofficial/toolchain:v0.5.1 \
             bash -lc 'set -e
               if ! command -v llvm-ar >/dev/null 2>&1; then apt-get update && apt-get install -y llvm; fi
+              mkdir -p /lib/OpenOrbisSDK/bin/linux
+              cp /workspace/.tools/create-fself /lib/OpenOrbisSDK/bin/linux/create-fself
+              chmod +x /lib/OpenOrbisSDK/bin/linux/create-fself
               make -C "$GOLDHEN_SDK"
               make -C plugin_src/vortex_modz -f source/Makefile
-              mkdir -p bin/plugins
               find bin/plugins -type f -name "*.prx" -print'
 
       - name: Upload PRX
