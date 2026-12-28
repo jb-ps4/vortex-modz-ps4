@@ -31,6 +31,7 @@ jobs:
             -e GOLDHEN_SDK=/workspace/.goldhen-sdk \
             openorbisofficial/toolchain:v0.5.1 \
             bash -lc 'set -e
+              if ! command -v llvm-ar >/dev/null 2>&1; then apt-get update && apt-get install -y llvm; fi
               make -C "$GOLDHEN_SDK"
               make -C plugin_src/vortex_modz -f source/Makefile
               mkdir -p bin/plugins
