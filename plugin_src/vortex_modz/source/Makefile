@@ -1,4 +1,3 @@
-
 DEBUG_FLAGS = -D__FINAL__=1
 LOG_TYPE = -D__USE_PRINTF__
 BUILD_TYPE = _final
@@ -10,46 +9,46 @@ endif
 
 TYPE := $(BUILD_TYPE)
 FINAL := $(DEBUG_FLAGS)
-BUILD_FOLDER := $(shell pwd)/../../bin/plugins
-OUTPUT_PRX := $(shell basename $(CURDIR))
+REPO_ROOT := $(abspath ../..)
+BUILD_FOLDER := $(REPO_ROOT)/bin/plugins
+OUTPUT_PRX := $(notdir $(CURDIR))
 TARGET := $(BUILD_FOLDER)/prx$(TYPE)/$(OUTPUT_PRX)
 TARGET_ELF := $(BUILD_FOLDER)/elf$(TYPE)/$(OUTPUT_PRX)
 
 LIBS := -lSceLibcInternal -lGoldHEN_Hook -lkernel -lSceSysmodule
-
-EXTRAFLAGS := $(DEBUG_FLAGS) $(LOG_TYPE) -fcolor-diagnostics -Wall
+EXTRAFLAGS := $(DEBUG_FLAGS) $(LOG_TYPE) -fcolor-diagnostics -Wall -Wextra
 
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
 GH_SDK := $(GOLDHEN_SDK)
 PROJDIR := ./source
 INTDIR := ./build
-INCLUDEDIR := ./include
-COMMON_DIR := ../../common
+INCLUDEDIR := ./source/include
 
 CFILES := $(wildcard $(PROJDIR)/*.c)
 OBJS := $(patsubst $(PROJDIR)/%.c,$(INTDIR)/%.o,$(CFILES))
 
-CFLAGS := $(FINAL) --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c $(EXTRAFLAGS) -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(GH_SDK)/include -I$(INCLUDEDIR) -I$(COMMON_DIR)
+CFLAGS := $(FINAL) --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c $(EXTRAFLAGS) -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(GH_SDK)/include -I$(INCLUDEDIR)
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x -e _init --eh-frame-hdr -L$(TOOLCHAIN)/lib -L$(GH_SDK) $(LIBS)
 
 CC := clang
 LD := ld.lld
+
+.PHONY: all clean
+.DEFAULT_GOAL := all
+
+all: $(TARGET)
 
 $(INTDIR):
 	mkdir -p $(INTDIR)
 
 $(TARGET): $(INTDIR) $(OBJS)
 	mkdir -p $(dir $(TARGET))
+	mkdir -p $(dir $(TARGET_ELF))
 	$(LD) $(GH_SDK)/build/crtprx.o $(OBJS) -o $(TARGET_ELF).elf $(LDFLAGS)
 	$(TOOLCHAIN)/bin/linux/create-fself -in=$(TARGET_ELF).elf -out=$(TARGET_ELF).oelf --lib=$(TARGET).prx --paid 0x3800000000000011
 
-$(INTDIR)/%.o: $(PROJDIR)/%.c
-	$(CC) $(CFLAGS) -o $@ $<
-
-.PHONY: clean all
-.DEFAULT_GOAL := all
-
-all: $(TARGET)
+$(INTDIR)/%.o: $(PROJDIR)/%.c | $(INTDIR)
+	$(CC) $(CFLAGS) -I$(INCLUDEDIR) -o $@ $<
 
 clean:
-	rm -rf $(INTDIR) $(TARGET) $(TARGET_ELF).elf $(TARGET_ELF).oelf
+	rm -rf $(INTDIR) $(TARGET).prx $(TARGET_ELF).elf $(TARGET_ELF).oelf
