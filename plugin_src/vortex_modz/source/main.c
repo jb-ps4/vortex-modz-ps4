@@ -1,6 +1,9 @@
 #include <stdint.h>
 #include "vortex_menu.h"
 
+int vortex_input_init(void);
+void vortex_input_shutdown(void);
+
 #if defined(__clang__) || defined(__GNUC__)
 #define VORTEX_EXPORT __attribute__((visibility("default")))
 #define VORTEX_HIDDEN __attribute__((visibility("hidden")))
@@ -23,13 +26,15 @@ VORTEX_EXPORT int32_t plugin_load(int32_t argc, const char *argv[])
     (void)argc;
     (void)argv;
     vortex_menu_init();
-    return 0;
+    return vortex_input_init();
 }
 
 VORTEX_EXPORT int32_t plugin_unload(int32_t argc, const char *argv[])
 {
     (void)argc;
     (void)argv;
+    vortex_input_shutdown();
+    vortex_input_shutdown();
     vortex_menu_close();
     return 0;
 }
@@ -39,7 +44,7 @@ VORTEX_HIDDEN s32 module_start(s64 argc, const void *args)
     (void)argc;
     (void)args;
     vortex_menu_init();
-    return 0;
+    return vortex_input_init();
 }
 
 VORTEX_HIDDEN s32 module_stop(s64 argc, const void *args)
