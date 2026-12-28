@@ -3,7 +3,7 @@
 #include "pad_compat.h"
 #include "vortex_menu.h"
 
-/* Based on the public GoldHEN gamepad_helper hook pattern. */
+/* Match the official GoldHEN gamepad_helper hook flow. */
 HOOK_INIT(scePadRead);
 HOOK_INIT(scePadReadState);
 
@@ -26,21 +26,20 @@ static void vortex_process_pad(ScePadData *pad)
     }
 
     const uint32_t pressed = buttons & ~g_previous_buttons;
-    if (pressed & 0x00000010U) vortex_menu_move(-1);       /* D-pad up */
-    if (pressed & 0x00000040U) vortex_menu_move(1);        /* D-pad down */
-    if (pressed & 0x00000020U) vortex_menu_change_category(1);  /* right */
-    if (pressed & 0x00000080U) vortex_menu_change_category(-1); /* left */
-    if (pressed & 0x00004000U) vortex_menu_activate();     /* Cross */
-    if (pressed & 0x00002000U) vortex_menu_close();        /* Circle */
+    if (pressed & 0x00000010U) vortex_menu_move(-1);             /* D-pad up */
+    if (pressed & 0x00000040U) vortex_menu_move(1);              /* D-pad down */
+    if (pressed & 0x00000020U) vortex_menu_change_category(1);   /* D-pad right */
+    if (pressed & 0x00000080U) vortex_menu_change_category(-1);  /* D-pad left */
+    if (pressed & 0x00004000U) vortex_menu_activate();           /* Cross */
+    if (pressed & 0x00002000U) vortex_menu_close();              /* Circle */
 
     g_previous_buttons = buttons;
 }
 
+/* GoldHEN's gamepad_helper calls the patched Ext entry point from its hook. */
 static int32_t scePadRead_hook(int32_t handle, ScePadData *data, int32_t count)
 {
-    const int32_t result = HOOK_CONTINUE(
-        scePadRead, int32_t (*)(int32_t, ScePadData *, int32_t),
-        handle, data, count);
+    const int32_t result = scePadReadExt(handle, data, count);
     if (result > 0 && data) {
         for (int32_t i = 0; i < result; ++i)
             vortex_process_pad(&data[i]);
@@ -50,8 +49,7 @@ static int32_t scePadRead_hook(int32_t handle, ScePadData *data, int32_t count)
 
 static int32_t scePadReadState_hook(int32_t handle, ScePadData *data)
 {
-    const int32_t result = HOOK_CONTINUE(
-        scePadReadState, int32_t (*)(int32_t, ScePadData *), handle, data);
+    const int32_t result = scePadReadStateExt(handle, data);
     if (result == 0 && data)
         vortex_process_pad(data);
     return result;
@@ -63,8 +61,11 @@ int vortex_input_init(void)
 
     char module_path[256];
     int module_handle = 0;
-    snprintf(module_path, sizeof(module_path), "/%08X/common/lib/libScePad.sprx",
-             (unsigned int)sceKernelGetFsSandboxRandomWord());
+
+    /* sceKernelGetFsSandboxRandomWord() returns the sandbox name string.
+       This follows the official GoldHEN gamepad_helper implementation. */
+    snprintf(module_path, sizeof(module_path), "/%s/common/lib/libScePad.sprx",
+             sceKernelGetFsSandboxRandomWord());
     if (sys_dynlib_load_prx(module_path, &module_handle) < 0)
         return -1;
 
@@ -90,10 +91,14 @@ int vortex_input_init(void)
     return 0;
 
 fail:
-    free(g_read_patcher);
-    free(g_state_patcher);
-    g_read_patcher = NULL;
-    g_state_patcher = NULL;
+    if (g_read_patcher) {
+        free(g_read_patcher);
+        g_read_patcher = NULL;
+    }
+    if (g_state_patcher) {
+        free(g_state_patcher);
+        g_state_patcher = NULL;
+    }
     return -1;
 }
 

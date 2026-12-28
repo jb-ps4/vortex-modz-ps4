@@ -13,14 +13,28 @@ typedef struct {
 extern int32_t sceKernelSendNotificationRequest(int32_t device,
     vortex_notification_t *request, size_t size, int32_t flags);
 
+static void vortex_ui_notify(const char *message)
+{
+    vortex_notification_t note;
+    memset(&note, 0, sizeof(note));
+    snprintf(note.message, sizeof(note.message), "%s", message);
+    sceKernelSendNotificationRequest(0, &note, sizeof(note), 0);
+}
+
+void vortex_ui_notify_startup(int input_status)
+{
+    if (input_status == 0) {
+        vortex_ui_notify("VORTEX MODZ\nPlugin started - controller hook installed");
+    } else {
+        vortex_ui_notify("VORTEX MODZ\nPlugin started - controller hook FAILED");
+    }
+}
+
 void vortex_ui_show_menu(void)
 {
     const vortex_menu_state_t state = vortex_menu_get_state();
     if (!state.visible) {
-        vortex_notification_t note;
-        memset(&note, 0, sizeof(note));
-        snprintf(note.message, sizeof(note.message), "VORTEX MODZ\nMenu closed");
-        sceKernelSendNotificationRequest(0, &note, sizeof(note), 0);
+        vortex_ui_notify("VORTEX MODZ\nMenu closed");
         return;
     }
 
