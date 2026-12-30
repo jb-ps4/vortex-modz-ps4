@@ -16,6 +16,7 @@ bool vortex_render_build_frame(vortex_render_frame_t *out)
     memset(out, 0, sizeof(*out));
     state = vortex_menu_get_state();
     out->visible = state.visible;
+    out->submenu = state.submenu;
     out->title = "VORTEX MODZ";
     out->category = vortex_menu_category_name(state.category);
     out->status = state.status;
@@ -26,6 +27,8 @@ bool vortex_render_build_frame(vortex_render_frame_t *out)
         return true;
 
     out->selected_item = state.item < count ? state.item : 0;
+    out->selected_name = items[out->selected_item].name;
+    out->selected_available = items[out->selected_item].available;
     if (count > VORTEX_RENDER_VISIBLE_ITEMS &&
         out->selected_item >= VORTEX_RENDER_VISIBLE_ITEMS)
         first = out->selected_item - VORTEX_RENDER_VISIBLE_ITEMS + 1;
