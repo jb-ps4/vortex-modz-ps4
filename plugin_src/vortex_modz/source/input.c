@@ -11,6 +11,35 @@ static Patcher *g_state_patcher;
 static bool g_input_started;
 static bool g_first_pad_reported;
 static uint32_t g_previous_buttons;
+static uint8_t g_up_hold_ticks;
+static uint8_t g_down_hold_ticks;
+static uint8_t g_left_hold_ticks;
+static uint8_t g_right_hold_ticks;
+
+/* First move is immediate; held directions repeat only after a pause. */
+#define VORTEX_REPEAT_DELAY 18U
+#define VORTEX_REPEAT_INTERVAL 6U
+
+static bool vortex_repeat_direction(uint32_t buttons, uint32_t previous,
+                                    uint32_t mask, uint8_t *hold_ticks)
+{
+    if ((buttons & mask) == 0) {
+        *hold_ticks = 0;
+        return false;
+    }
+    if ((previous & mask) == 0) {
+        *hold_ticks = 0;
+        return true;
+    }
+    if (*hold_ticks < VORTEX_REPEAT_DELAY) {
+        ++(*hold_ticks);
+        return false;
+    }
+    ++(*hold_ticks);
+    if (((*hold_ticks - VORTEX_REPEAT_DELAY) % VORTEX_REPEAT_INTERVAL) == 0)
+        return true;
+    return false;
+}
 
 /* Emit a second, independent diagnostic only after a real pad callback. */
 static void vortex_process_pad(ScePadData *pad)
@@ -30,10 +59,14 @@ static void vortex_process_pad(ScePadData *pad)
     }
 
     const uint32_t pressed = buttons & ~g_previous_buttons;
-    if (pressed & 0x00000010U) vortex_menu_move(-1);
-    if (pressed & 0x00000040U) vortex_menu_move(1);
-    if (pressed & 0x00000020U) vortex_menu_change_category(1);
-    if (pressed & 0x00000080U) vortex_menu_change_category(-1);
+    if (vortex_repeat_direction(buttons, g_previous_buttons, 0x00000010U, &g_up_hold_ticks))
+        vortex_menu_move(-1);
+    if (vortex_repeat_direction(buttons, g_previous_buttons, 0x00000040U, &g_down_hold_ticks))
+        vortex_menu_move(1);
+    if (vortex_repeat_direction(buttons, g_previous_buttons, 0x00000020U, &g_left_hold_ticks))
+        vortex_menu_change_category(1);
+    if (vortex_repeat_direction(buttons, g_previous_buttons, 0x00000080U, &g_right_hold_ticks))
+        vortex_menu_change_category(-1);
     if (pressed & 0x00004000U) vortex_menu_activate();
     if (pressed & 0x00002000U) vortex_menu_close();
     g_previous_buttons = buttons;
@@ -83,6 +116,8 @@ int vortex_input_init(void)
     HOOK32(scePadRead);
     HOOK32(scePadReadState);
     g_previous_buttons = 0;
+    g_up_hold_ticks = g_down_hold_ticks = 0;
+    g_left_hold_ticks = g_right_hold_ticks = 0;
     g_first_pad_reported = false;
     g_input_started = true;
     return 0;
@@ -109,4 +144,6 @@ void vortex_input_shutdown(void)
     g_input_started = false;
     g_first_pad_reported = false;
     g_previous_buttons = 0;
+    g_up_hold_ticks = g_down_hold_ticks = 0;
+    g_left_hold_ticks = g_right_hold_ticks = 0;
 }
