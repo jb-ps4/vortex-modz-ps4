@@ -26,10 +26,15 @@ typedef struct {
     uint32_t last_buffer_index;
     uint32_t last_video_out_handle;
     int32_t last_submit_result;
+    uint64_t register_call_count;
+    uint64_t registered_buffer_addresses[16];
+    uint32_t registered_buffer_count;
+    uint32_t registered_format;
+    bool videoout_hook_installed;
 } vortex_render_hook_stats_t;
 
-/* Installs pass-through frame-flip observers. These collect telemetry only;
- * they do not modify command buffers, render targets, or display flips. */
+/* Installs pass-through frame-flip observers and captures VideoOut buffer
+ * registration metadata. It does not modify buffers or draw into the game. */
 int vortex_render_hook_init(void);
 void vortex_render_hook_shutdown(void);
 vortex_render_hook_stats_t vortex_render_hook_get_stats(void);

@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/menu-render-model
+      - feature/videoout-buffer-capture
   pull_request:
     branches:
       - main
