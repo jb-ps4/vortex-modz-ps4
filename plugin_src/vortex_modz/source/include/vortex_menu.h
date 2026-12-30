@@ -7,10 +7,6 @@
 
 #ifdef __cplusplus
 extern "C" {
-#ifdef __cplusplus
-}
-#endif
-
 #endif
 
 #define VORTEX_MENU_CATEGORY_COUNT 6
@@ -59,5 +55,9 @@ void vortex_menu_handle_buttons(uint32_t buttons);
 vortex_menu_state_t vortex_menu_get_state(void);
 const char *vortex_menu_category_name(uint8_t category);
 const vortex_menu_item_t *vortex_menu_get_items(uint8_t category, size_t *count);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
