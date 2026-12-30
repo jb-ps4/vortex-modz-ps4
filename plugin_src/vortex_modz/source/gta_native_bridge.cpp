@@ -68,7 +68,10 @@ struct NativeSetup : NativeContext {
     }
 };
 
-typedef int64_t (*NativeHandler)(NativeContext *);
+/* RAGE native implementations return through the context buffer; the
+ * implementation function itself has a void return ABI. The detoured
+ * GET_PLAYER_PED entry point below is a separate int64_t-returning function. */
+typedef void (*NativeHandler)(NativeContext *);
 static uintptr_t g_eboot_base;
 static Detour g_frame_detour;
 static bool g_hook_installed;
