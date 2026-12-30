@@ -5,10 +5,6 @@
 
 #ifdef __cplusplus
 extern "C" {
-#ifdef __cplusplus
-}
-#endif
-
 #endif
 
 #define VORTEX_RENDER_VISIBLE_ITEMS 7
@@ -58,5 +54,9 @@ typedef struct {
 int vortex_render_hook_init(void);
 void vortex_render_hook_shutdown(void);
 vortex_render_hook_stats_t vortex_render_hook_get_stats(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
