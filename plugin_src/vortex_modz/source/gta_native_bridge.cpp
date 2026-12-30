@@ -146,7 +146,7 @@ extern "C" int vortex_gta_frame_hook_init(void) {
     Detour_Construct(&g_frame_detour, DetourMode_x64);
     void *stub = Detour_DetourFunction(
         &g_frame_detour,
-        reinterpret_cast<void *>(g_eboot_base + kGetPlayerPedRva),
+        static_cast<uint64_t>(g_eboot_base + kGetPlayerPedRva),
         reinterpret_cast<void *>(&get_player_ped_hook));
     if (!stub) {
         g_eboot_base = 0;
