@@ -2,6 +2,8 @@
 #include "vortex_render.h"
 
 #include <sys/types.h>
+typedef unsigned short u_short;
+typedef unsigned int u_int;
 #include <Detour.h>
 #include <orbis/libkernel.h>
 #include <stdint.h>
@@ -133,7 +135,11 @@ extern "C" int vortex_gta_frame_hook_init(void) {
     OrbisKernelModuleInfo info;
     memset(&info, 0, sizeof(info));
     info.size = sizeof(info);
-    /* OpenOrbis declares this kernel export as an unprototyped stub. Cast the\n     * exported symbol to the documented GoldHEN runtime signature. */\n    typedef int (*GetModuleInfoFn)(int, OrbisKernelModuleInfo *);\n    GetModuleInfoFn get_module_info = reinterpret_cast<GetModuleInfoFn>(\n        reinterpret_cast<uintptr_t>(&sceKernelGetModuleInfo));\n    if (get_module_info(0, &info) != 0 || info.segmentCount == 0) {
+    /* OpenOrbis exposes this through a generic kernel stub. */
+    typedef int (*GetModuleInfoFn)(int, OrbisKernelModuleInfo *);
+    GetModuleInfoFn get_module_info =
+        reinterpret_cast<GetModuleInfoFn>(&sceKernelGetModuleInfo);
+    if (get_module_info(0, &info) != 0 || info.segmentCount == 0) {
         vortex_ui_notify_input("VORTEX GTA: cannot resolve game image");
         return -1;
     }
