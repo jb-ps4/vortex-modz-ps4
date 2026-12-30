@@ -1,0 +1,18 @@
+name: Vortex host tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/menu-render-model
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  render-model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run platform-neutral menu render-model tests
+        run: sh plugin_src/vortex_modz/tests/run_render_model_tests.sh
