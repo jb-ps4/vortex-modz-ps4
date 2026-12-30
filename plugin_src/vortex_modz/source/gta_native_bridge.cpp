@@ -1,7 +1,7 @@
 #include "vortex_gta_hook.h"
 #include "vortex_render.h"
 
-#include <GoldHEN/Detour.h>
+#include <Detour.h>
 #include <orbis/libkernel.h>
 #include <stdint.h>
 #include <stddef.h>
