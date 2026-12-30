@@ -3,6 +3,14 @@
 
 #include "vortex_menu.h"
 
+#ifdef __cplusplus
+extern "C" {
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+
 #define VORTEX_RENDER_VISIBLE_ITEMS 7
 
 typedef struct {
