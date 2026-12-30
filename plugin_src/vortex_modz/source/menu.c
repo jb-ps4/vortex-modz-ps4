@@ -18,7 +18,9 @@ static const vortex_menu_item_t g_vehicle_items[] = {
     {"Repair current vehicle", false}, {"Wash current vehicle", false},
     {"Max vehicle upgrades", false}, {"Vehicle god mode", false},
     {"Custom vehicle colours", false}, {"Rainbow vehicle", false},
-    {"Vehicle handling / speed", false}, {"Horn boost", false},
+    {"F1 wheels (Open Wheel)", false}, {"Benny's Original wheels", false},
+    {"Benny's Bespoke wheels", false}, {"Vehicle handling / speed", false},
+    {"Horn boost", false},
     {"Save vehicle slot", false}, {"Clear vehicle slot", false}
 };
 static const vortex_menu_item_t g_world_items[] = {
