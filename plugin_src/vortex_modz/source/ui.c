@@ -3,8 +3,6 @@
 #include <string.h>
 #include "vortex_menu.h"
 
-/* PS4 system notification request used as a safe first UI surface.
- * This is a transient toast, not a persistent in-game graphics renderer. */
 typedef struct {
     char reserved[45];
     char message[3075];
@@ -23,9 +21,9 @@ static void vortex_ui_notify(const char *message)
 
 void vortex_ui_notify_startup(int input_status)
 {
-    if (input_status == 0) {
+    if (input_status == 0)
         vortex_ui_notify("VORTEX MODZ\nInput hook armed - waiting for controller data");
-    } else {
+    else {
         char message[128];
         snprintf(message, sizeof(message), "VORTEX MODZ\nInput hook setup failed (%d)", input_status);
         vortex_ui_notify(message);
