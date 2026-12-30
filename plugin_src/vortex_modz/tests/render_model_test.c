@@ -78,7 +78,7 @@ int main(void)
     vortex_menu_change_category(1); /* STORY MODE */
     assert(vortex_render_build_frame(&frame));
     assert(strcmp(frame.category, "STORY MODE") == 0);
-    assert(frame.item_count == 10);
+    assert(frame.item_count == 11);
     assert(strcmp(frame.item_names[0], "Story Mode overview") == 0);
     assert(frame.item_available[0]);
     assert(!frame.item_available[1]);
