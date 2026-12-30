@@ -16,7 +16,6 @@ static uint8_t g_down_hold_ticks;
 static uint8_t g_left_hold_ticks;
 static uint8_t g_right_hold_ticks;
 
-/* First move is immediate; held directions repeat only after a pause. */
 #define VORTEX_REPEAT_DELAY 18U
 #define VORTEX_REPEAT_INTERVAL 6U
 
@@ -36,12 +35,9 @@ static bool vortex_repeat_direction(uint32_t buttons, uint32_t previous,
         return false;
     }
     ++(*hold_ticks);
-    if (((*hold_ticks - VORTEX_REPEAT_DELAY) % VORTEX_REPEAT_INTERVAL) == 0)
-        return true;
-    return false;
+    return ((*hold_ticks - VORTEX_REPEAT_DELAY) % VORTEX_REPEAT_INTERVAL) == 0;
 }
 
-/* Emit a second, independent diagnostic only after a real pad callback. */
 static void vortex_process_pad(ScePadData *pad)
 {
     if (!pad) return;
@@ -68,7 +64,7 @@ static void vortex_process_pad(ScePadData *pad)
     if (vortex_repeat_direction(buttons, g_previous_buttons, 0x00000080U, &g_right_hold_ticks))
         vortex_menu_change_category(-1);
     if (pressed & 0x00004000U) vortex_menu_activate();
-    if (pressed & 0x00002000U) vortex_menu_close();
+    if (pressed & 0x00002000U) vortex_menu_back();
     g_previous_buttons = buttons;
 }
 
@@ -85,7 +81,6 @@ static int32_t scePadRead_hook(int32_t handle, ScePadData *data, int32_t count)
 static int32_t scePadReadState_hook(int32_t handle, ScePadData *data)
 {
     const int32_t result = scePadReadStateExt(handle, data);
-    /* scePadReadState uses zero for success, matching GoldHEN gamepad_helper. */
     if (result == 0 && data)
         vortex_process_pad(data);
     return result;
