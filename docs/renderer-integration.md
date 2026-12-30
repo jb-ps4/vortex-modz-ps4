@@ -32,3 +32,15 @@ Identify a stable GTA V frame/render hook and a supported way to access the game
 - GTA V render hook / active-target access: not implemented or verified.
 - PS4 GNM renderer / visible in-game panel: not implemented.
 - PS4 PRX build and console test: not available in this environment; OpenOrbis and GoldHEN SDK paths are not configured here.
+
+
+## Frame-flip observer (first hook milestone)
+
+`render_hook.c` now installs pass-through hooks for:
+
+- `sceGnmSubmitAndFlipCommandBuffers`
+- `sceGnmSubmitAndFlipCommandBuffersForWorkload`
+
+Each hook calls the original function unchanged, then records the returned status, VideoOut handle, buffer index, and per-path call count. The first observed flip produces one diagnostic notification. This follows the same GoldHEN `HOOK_INIT` / `HOOK32` / `HOOK_CONTINUE` pattern used by the GoldHEN frame logger. The PS4 Ambilight hook investigation also documents why both GNM flip entry points matter for titles that use workload submissions.
+
+This is a frame-flip observer, not yet a draw callback. It does not capture buffer addresses, alter command buffers, or render pixels. The next step is to hook VideoOut buffer registration and verify the target title's actual call path and swap-chain indices on console before any drawing is attempted.
