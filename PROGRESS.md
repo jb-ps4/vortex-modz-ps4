@@ -2,20 +2,23 @@
 
 **Overall status: In progress — not ready to install or test on PS4.**
 
-## Completed
+## Completed on main
 - Menu state/framework and platform-neutral render model.
 - Controller input hook and diagnostic work.
 - GTA V GNM frame-flip observer hooks.
-- Host-side render-model tests and GitHub Actions workflow (latest recorded run passed).
+- Host-side render-model tests; the latest previously recorded main-branch host test run passed.
 
-## Still in progress
-- Verify and capture GTA V VideoOut buffer registration safely.
-- Identify a usable in-game render target and rendering point.
+## Current development
+- [Draft PR #11: GTA V VideoOut buffer registration capture](https://github.com/jb-ps4/vortex-modz-ps4/pull/11)
+- The draft adds a pass-through VideoOut registration hook and bounded metadata capture (buffer addresses/count/format).
+- This code has **not** been built with the PS4 SDK or tested on a PS4. The host tests do not compile this PS4-specific hook.
+
+## Still required
+- Verify the VideoOut hook compiles and installs correctly with the target GoldHEN/OpenOrbis SDKs.
+- Confirm GTA V actually calls the hook on the target console.
+- Identify a safe in-game render target and synchronization point.
 - Implement the actual menu drawing/overlay.
-- Build a PS4 PRX with the required OpenOrbis and GoldHEN SDK toolchains.
-- Test the PRX in GTA V on a PS4.
+- Build a PS4 PRX and test it in GTA V Story Mode.
 
 ## Important
-The current graphics hook only observes frame-flip submissions. It does **not** draw the menu. No final PS4 PRX has been built or console-tested. Do not treat the current source as a finished in-game menu.
-
-This file will be updated as milestones are completed.
+The current graphics code does **not** draw the menu. There is no finished PS4 PRX. Do not install the draft branch as a finished plugin.
