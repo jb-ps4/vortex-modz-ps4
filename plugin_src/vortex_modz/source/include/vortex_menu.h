@@ -34,6 +34,7 @@ typedef struct {
 
 typedef struct {
     bool visible;
+    bool submenu;
     uint8_t category;
     uint8_t item;
     const char *status;
@@ -47,11 +48,11 @@ void vortex_ui_notify_startup(int input_status);
 void vortex_ui_notify_input(const char *message);
 void vortex_menu_toggle(void);
 void vortex_menu_close(void);
+void vortex_menu_back(void);
 void vortex_menu_move(int direction);
 void vortex_menu_change_category(int direction);
 void vortex_menu_activate(void);
-/* Feed the current ScePadData.buttons bitmask from the game input adapter.
- * A rising L1+R1 chord toggles the menu once per press. */
+/* A rising L1+R1 chord toggles the menu once per press. */
 void vortex_menu_handle_buttons(uint32_t buttons);
 vortex_menu_state_t vortex_menu_get_state(void);
 const char *vortex_menu_category_name(uint8_t category);
