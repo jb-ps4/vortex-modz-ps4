@@ -15,7 +15,7 @@ OUTPUT_PRX := $(notdir $(CURDIR))
 TARGET := $(BUILD_FOLDER)/prx$(TYPE)/$(OUTPUT_PRX)
 TARGET_ELF := $(BUILD_FOLDER)/elf$(TYPE)/$(OUTPUT_PRX)
 
-LIBS := -lSceLibcInternal -lGoldHEN_Hook -lkernel -lSceSysmodule -lScePad
+LIBS := -lSceLibcInternal -lSceGnmDriver -lGoldHEN_Hook -lkernel -lSceSysmodule -lScePad
 EXTRAFLAGS := $(DEBUG_FLAGS) $(LOG_TYPE) -fcolor-diagnostics -Wall -Wextra
 
 TOOLCHAIN := $(OO_PS4_TOOLCHAIN)
