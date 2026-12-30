@@ -44,11 +44,12 @@ int main(void)
     assert(vortex_render_build_frame(&frame));
     assert(!frame.visible);
     assert(!frame.submenu);
-    assert(frame.item_count == 12);
+    assert(frame.item_count == 14);
     assert(frame.visible_count == VORTEX_RENDER_VISIBLE_ITEMS);
     assert(frame.selected_item == 0);
     assert(frame.first_item == 0);
     assert(frame.item_names[0] != NULL);
+    assert(strcmp(frame.item_names[0], "Player information") == 0);
     assert(frame.item_available[0]);
     assert(vortex_render_draw_gta_ui(&api));
     assert(rect_count == 0 && text_count == 0);
