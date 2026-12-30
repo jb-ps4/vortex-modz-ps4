@@ -1,5 +1,6 @@
 #include "vortex_gta_hook.h"
 #include "vortex_render.h"
+#include "vortex_menu.h"
 
 #include <sys/types.h>
 typedef unsigned short u_short;
@@ -77,6 +78,10 @@ static Detour g_frame_detour;
 static bool g_hook_installed;
 static int g_last_frame = -1;
 static bool g_first_frame_reported;
+static bool g_player_godmode;
+static bool g_super_jump;
+static bool g_fast_move;
+static bool g_vehicle_godmode;
 
 template <typename R, typename... Args>
 R native_call(uint64_t rva, Args... args) {
@@ -110,6 +115,105 @@ void gta_draw_text(void *, const char *text, float x, float y, float scale,
     native_call<int32_t>(kEndTextRva, x, y, 0);
 }
 
+
+static void apply_menu_action(uint32_t action, int32_t ped) {
+    if (!g_eboot_base) return;
+    int32_t player = native_call<int32_t>(0xAAAFC0);
+    int32_t vehicle = 0;
+    if (ped && native_call<bool>(0xA8FF40, ped, false))
+        vehicle = native_call<int32_t>(0xA90E80, ped, false);
+
+    switch (action) {
+        case 1:
+            g_player_godmode = !g_player_godmode;
+            if (ped) native_call<int32_t>(0x9B5D20, ped, g_player_godmode);
+            vortex_menu_set_status(g_player_godmode ? "Player god mode: ON" : "Player god mode: OFF");
+            break;
+        case 2:
+            if (ped) {
+                int32_t max_health = native_call<int32_t>(0xA94900, ped);
+                native_call<int32_t>(0x9B5D00, ped, max_health);
+                native_call<int32_t>(0xA90930, ped, 100);
+                vortex_menu_set_status("Health and armour restored");
+            } else vortex_menu_set_status("Player ped not available");
+            break;
+        case 3:
+            native_call<int32_t>(0xAA97A0, player, 0, false);
+            native_call<int32_t>(0xAA9880, player, true);
+            vortex_menu_set_status("Wanted level cleared");
+            break;
+        case 4:
+            g_super_jump = !g_super_jump;
+            vortex_menu_set_status(g_super_jump ? "Super jump: ON" : "Super jump: OFF");
+            break;
+        case 5:
+            g_fast_move = !g_fast_move;
+            vortex_menu_set_status(g_fast_move ? "Fast run and swim: ON" : "Fast run and swim: OFF");
+            break;
+        case 10:
+            if (vehicle) {
+                native_call<int32_t>(0xB22410, vehicle);
+                native_call<int32_t>(0xB22480, vehicle);
+                vortex_menu_set_status("Vehicle repaired");
+            } else vortex_menu_set_status("Get into a vehicle first");
+            break;
+        case 11:
+            if (vehicle) {
+                native_call<int32_t>(0xB21250, vehicle, 0.0f);
+                vortex_menu_set_status("Vehicle cleaned");
+            } else vortex_menu_set_status("Get into a vehicle first");
+            break;
+        case 12:
+            if (vehicle) {
+                native_call<int32_t>(0xB26830, vehicle, 0);
+                for (int slot = 11; slot <= 16; ++slot) {
+                    int count = native_call<int32_t>(0xB27210, vehicle, slot);
+                    if (count > 0) native_call<int32_t>(0xB26F80, vehicle, slot, count - 1, false);
+                }
+                native_call<int32_t>(0xB27380, vehicle, 18, true);
+                vortex_menu_set_status("Maximum performance upgrades fitted");
+            } else vortex_menu_set_status("Get into a vehicle first");
+            break;
+        case 13:
+            if (vehicle) {
+                g_vehicle_godmode = !g_vehicle_godmode;
+                native_call<int32_t>(0x9B5D20, vehicle, g_vehicle_godmode);
+                vortex_menu_set_status(g_vehicle_godmode ? "Vehicle god mode: ON" : "Vehicle god mode: OFF");
+            } else vortex_menu_set_status("Get into a vehicle first");
+            break;
+        case 14:
+        case 15:
+        case 16:
+            if (vehicle) {
+                const int wheel_type = action == 14 ? 10 : (action == 15 ? 8 : 9);
+                native_call<int32_t>(0xB269D0, vehicle, wheel_type);
+                vortex_menu_set_status(action == 14 ? "Open Wheel / F1 wheels selected" :
+                    (action == 15 ? "Benny's Original wheels selected" : "Benny's Bespoke wheels selected"));
+            } else vortex_menu_set_status("Get into a vehicle first");
+            break;
+        default:
+            break;
+    }
+}
+
+static void feature_tick(int32_t ped) {
+    const int32_t player = native_call<int32_t>(0xAAAFC0);
+    if (ped && g_player_godmode)
+        native_call<int32_t>(0x9B5D20, ped, true);
+    if (g_super_jump)
+        native_call<int32_t>(0x9FAB20, player);
+    if (g_fast_move) {
+        native_call<int32_t>(0xAAB800, player, 1.5f);
+        native_call<int32_t>(0xAAB7A0, player, 1.5f);
+    }
+    if (ped && g_vehicle_godmode && native_call<bool>(0xA8FF40, ped, false)) {
+        const int32_t vehicle = native_call<int32_t>(0xA90E80, ped, false);
+        if (vehicle) native_call<int32_t>(0x9B5D20, vehicle, true);
+    }
+    const uint32_t action = vortex_menu_take_action();
+    if (action) apply_menu_action(action, ped);
+}
+
 void draw_vortex_menu() {
     vortex_gta_ui_api_t api{};
     api.draw_rect = gta_draw_rect;
@@ -117,8 +221,12 @@ void draw_vortex_menu() {
     vortex_render_draw_gta_ui(&api);
 }
 
-typedef int64_t (*NativeFunction)(NativeContext *);
-static int64_t get_player_ped_hook(NativeContext *context) {
+typedef void (*NativeFunction)(NativeContext *);
+static void get_player_ped_hook(NativeContext *context) {
+    /* Run the original native first; its return value is written to return_data. */
+    Detour_Stub(&g_frame_detour, NativeFunction, context);
+    const int32_t ped = (context && context->return_data)
+        ? *static_cast<int32_t *>(context->return_data) : 0;
     const int frame = native_call<int>(kGetFrameCountRva);
     if (frame != g_last_frame) {
         g_last_frame = frame;
@@ -127,8 +235,8 @@ static int64_t get_player_ped_hook(NativeContext *context) {
             vortex_ui_notify_input("VORTEX GTA: script-thread hook active");
         }
         draw_vortex_menu();
+        feature_tick(ped);
     }
-    return Detour_Stub(&g_frame_detour, NativeFunction, context);
 }
 } // namespace
 
