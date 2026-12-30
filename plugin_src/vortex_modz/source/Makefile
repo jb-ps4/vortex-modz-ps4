@@ -25,12 +25,16 @@ INTDIR := ./build
 INCLUDEDIR := ./source/include
 
 CFILES := $(wildcard $(PROJDIR)/*.c)
-OBJS := $(patsubst $(PROJDIR)/%.c,$(INTDIR)/%.o,$(CFILES))
+CPPFILES := $(wildcard $(PROJDIR)/*.cpp)
+COBJS := $(patsubst $(PROJDIR)/%.c,$(INTDIR)/%.o,$(CFILES))
+CPPOBJS := $(patsubst $(PROJDIR)/%.cpp,$(INTDIR)/%.o,$(CPPFILES))
+OBJS := $(COBJS) $(CPPOBJS)
 
 CFLAGS := $(FINAL) --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c $(EXTRAFLAGS) -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(GH_SDK)/include -I$(INCLUDEDIR)
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x -e _init --eh-frame-hdr -L$(TOOLCHAIN)/lib -L$(GH_SDK) $(LIBS)
 
 CC := clang
+CXX := clang++
 LD := ld.lld
 
 .PHONY: all clean
@@ -49,6 +53,9 @@ $(TARGET): $(INTDIR) $(OBJS)
 
 $(INTDIR)/%.o: $(PROJDIR)/%.c | $(INTDIR)
 	$(CC) $(CFLAGS) -I$(INCLUDEDIR) -o $@ $<
+
+$(INTDIR)/%.o: $(PROJDIR)/%.cpp | $(INTDIR)
+	$(CXX) $(FINAL) --target=x86_64-pc-freebsd12-elf -std=c++17 -fno-exceptions -fno-rtti -fno-threadsafe-statics -fPIC -funwind-tables -c $(EXTRAFLAGS) -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include -I$(GH_SDK)/include -I$(INCLUDEDIR) -o $@ $<
 
 clean:
 	rm -rf $(INTDIR) $(TARGET).prx $(TARGET_ELF).elf $(TARGET_ELF).oelf
