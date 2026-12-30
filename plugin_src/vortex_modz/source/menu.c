@@ -8,20 +8,21 @@ static bool g_menu_combo_was_down;
 static const vortex_menu_item_t g_player_items[] = {
     {"Player information", true}, {"God mode", false},
     {"Restore health and armour", false}, {"Wanted level control", false},
-    {"Super jump", false}, {"Movement / no-clip", false},
-    {"Run and swim speed", false}, {"Give weapons", false},
+    {"Super jump", false}, {"Infinite stamina", false},
+    {"Movement / no-clip", false}, {"Faster run and swim", false},
+    {"Give weapons", false},
     {"Infinite ammunition", false}, {"Remove all weapons", false},
     {"Change player model", false}, {"Outfit options", false}
 };
 static const vortex_menu_item_t g_vehicle_items[] = {
-    {"Vehicle information", true}, {"Spawn vehicle", false},
+    {"Vehicle information", true}, {"Spawn vehicle by name", false},
     {"Repair current vehicle", false}, {"Wash current vehicle", false},
     {"Max vehicle upgrades", false}, {"Vehicle god mode", false},
     {"Custom vehicle colours", false}, {"Rainbow vehicle", false},
     {"F1 wheels (Open Wheel)", false}, {"Benny's Original wheels", false},
     {"Benny's Bespoke wheels", false}, {"Vehicle handling / speed", false},
-    {"Horn boost", false},
-    {"Save vehicle slot", false}, {"Clear vehicle slot", false}
+    {"Horn boost", false}, {"Save favourite vehicle", false},
+    {"Spawn favourite vehicle", false}, {"Clear favourite vehicle", false}
 };
 static const vortex_menu_item_t g_world_items[] = {
     {"World information", true}, {"Teleport locations", false},
