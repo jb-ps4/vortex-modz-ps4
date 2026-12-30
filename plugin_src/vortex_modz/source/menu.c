@@ -49,6 +49,7 @@ static const vortex_menu_item_t g_world_items[] = {
 };
 static const vortex_menu_item_t g_story_mode_items[] = {
     {"Story Mode overview", true},
+    {"Money drop (Story Mode)", false},
     {"Switch character", false},
     {"Story mission replay", false},
     {"Strangers and Freaks", false},
