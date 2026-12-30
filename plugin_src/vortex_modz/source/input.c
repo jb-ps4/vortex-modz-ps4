@@ -16,8 +16,9 @@ static uint8_t g_down_hold_ticks;
 static uint8_t g_left_hold_ticks;
 static uint8_t g_right_hold_ticks;
 
-#define VORTEX_REPEAT_DELAY 18U
-#define VORTEX_REPEAT_INTERVAL 6U
+/* Slower held-button navigation: wait 36 polls, then repeat every 18 polls. */
+#define VORTEX_REPEAT_DELAY 36U
+#define VORTEX_REPEAT_INTERVAL 18U
 
 static bool vortex_repeat_direction(uint32_t buttons, uint32_t previous,
                                     uint32_t mask, uint8_t *hold_ticks)
