@@ -2,25 +2,26 @@
 
 static vortex_menu_state_t g_state;
 static bool g_menu_combo_was_down;
+static volatile uint32_t g_pending_action;
 
 /* Seren-inspired catalogue, filtered for offline Story Mode.
  * Entries marked unavailable are labels/placeholders until native bindings exist. */
 static const vortex_menu_item_t g_player_items[] = {
-    {"Player information", true}, {"God mode", false},
-    {"Restore health and armour", false}, {"Wanted level control", false},
-    {"Super jump", false}, {"Infinite stamina", false},
-    {"Movement / no-clip", false}, {"Faster run and swim", false},
+    {"Player information", true}, {"God mode", true},
+    {"Restore health and armour", true}, {"Wanted level control", true},
+    {"Super jump", true}, {"Infinite stamina", false},
+    {"Movement / no-clip", false}, {"Faster run and swim", true},
     {"Give weapons", false},
     {"Infinite ammunition", false}, {"Remove all weapons", false},
     {"Change player model", false}, {"Outfit options", false}
 };
 static const vortex_menu_item_t g_vehicle_items[] = {
     {"Vehicle information", true}, {"Spawn vehicle by name", false},
-    {"Repair current vehicle", false}, {"Wash current vehicle", false},
-    {"Max vehicle upgrades", false}, {"Vehicle god mode", false},
+    {"Repair current vehicle", true}, {"Wash current vehicle", true},
+    {"Max vehicle upgrades", true}, {"Vehicle god mode", true},
     {"Custom vehicle colours", false}, {"Rainbow vehicle", false},
-    {"F1 wheels (Open Wheel)", false}, {"Benny's Original wheels", false},
-    {"Benny's Bespoke wheels", false}, {"Vehicle handling / speed", false},
+    {"F1 wheels (Open Wheel)", true}, {"Benny's Original wheels", true},
+    {"Benny's Bespoke wheels", true}, {"Vehicle handling / speed", false},
     {"Horn boost", false}, {"Save favourite vehicle", false},
     {"Spawn favourite vehicle", false}, {"Clear favourite vehicle", false}
 };
@@ -72,6 +73,7 @@ void vortex_menu_init(void)
     g_state.item = 0;
     g_state.status = "VORTEX MODZ ready - Story Mode";
     g_menu_combo_was_down = false;
+    g_pending_action = 0;
 }
 
 void vortex_menu_toggle(void)
@@ -137,13 +139,41 @@ void vortex_menu_activate(void)
     const vortex_menu_item_t *items = vortex_menu_get_items(g_state.category, &count);
     if (g_state.submenu || !items || g_state.item >= count) return;
 
-    g_state.submenu = true;
-    if (!items[g_state.item].available)
+    if (!items[g_state.item].available) {
+        g_state.submenu = true;
         g_state.status = "Not implemented yet - no game action was run";
-    else if (g_state.category == VORTEX_CATEGORY_STORY_MODE)
-        g_state.status = "Story Mode overview - offline single-player";
-    else
+        vortex_ui_show_menu();
+        return;
+    }
+    /* Queue actions here; GTA natives execute later from the game thread. */
+    if (g_state.category == VORTEX_CATEGORY_PLAYER) {
+        switch (g_state.item) {
+            case 1: g_pending_action = 1; break;
+            case 2: g_pending_action = 2; break;
+            case 3: g_pending_action = 3; break;
+            case 4: g_pending_action = 4; break;
+            case 7: g_pending_action = 5; break;
+            default: g_pending_action = 0; break;
+        }
+    } else if (g_state.category == VORTEX_CATEGORY_VEHICLE) {
+        switch (g_state.item) {
+            case 2: g_pending_action = 10; break;
+            case 3: g_pending_action = 11; break;
+            case 4: g_pending_action = 12; break;
+            case 5: g_pending_action = 13; break;
+            case 8: g_pending_action = 14; break;
+            case 9: g_pending_action = 15; break;
+            case 10: g_pending_action = 16; break;
+            default: g_pending_action = 0; break;
+        }
+    }
+    if (g_pending_action) {
+        g_state.status = "Action queued - applying in Story Mode";
+        g_state.submenu = false;
+    } else {
+        g_state.submenu = true;
         g_state.status = "Information panel - no game changes";
+    }
     vortex_ui_show_menu();
 }
 
@@ -174,4 +204,17 @@ const vortex_menu_item_t *vortex_menu_get_items(uint8_t category, size_t *count)
     }
     if (count) *count = n;
     return items;
+}
+
+uint32_t vortex_menu_take_action(void)
+{
+    const uint32_t action = g_pending_action;
+    g_pending_action = 0;
+    return action;
+}
+
+void vortex_menu_set_status(const char *status)
+{
+    if (status) g_state.status = status;
+    if (g_state.visible) vortex_ui_show_menu();
 }
