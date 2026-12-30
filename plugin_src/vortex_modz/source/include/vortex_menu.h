@@ -5,6 +5,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+
 #define VORTEX_MENU_CATEGORY_COUNT 6
 #define VORTEX_MENU_ITEMS_PER_CATEGORY 4
 
