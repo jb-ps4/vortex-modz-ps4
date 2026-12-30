@@ -47,6 +47,18 @@ static const vortex_menu_item_t g_world_items[] = {
     {"Interior locations", false},
     {"World time scale", false}
 };
+static const vortex_menu_item_t g_story_mode_items[] = {
+    {"Story Mode overview", true},
+    {"Switch character", false},
+    {"Story mission replay", false},
+    {"Strangers and Freaks", false},
+    {"Random events", false},
+    {"Properties and businesses", false},
+    {"Collectibles checklist", false},
+    {"Stock market options", false},
+    {"Story progress", false},
+    {"Director Mode", false}
+};
 static const vortex_menu_item_t g_heist_items[] = {
     {"Story Mode heist information", true},
     {"Replay available heists", false},
@@ -81,7 +93,7 @@ static const vortex_menu_item_t g_settings_items[] = {
 };
 
 static const char *const g_category_names[VORTEX_MENU_CATEGORY_COUNT] = {
-    "PLAYER", "VEHICLE", "WORLD", "HEIST", "SETTINGS", "OUTFITS"
+    "PLAYER", "VEHICLE", "WORLD", "STORY MODE", "HEIST", "SETTINGS", "OUTFITS"
 };
 
 void vortex_menu_init(void)
@@ -168,6 +180,7 @@ const vortex_menu_item_t *vortex_menu_get_items(uint8_t category, size_t *count)
         case VORTEX_CATEGORY_PLAYER: items = g_player_items; n = sizeof(g_player_items)/sizeof(g_player_items[0]); break;
         case VORTEX_CATEGORY_VEHICLE: items = g_vehicle_items; n = sizeof(g_vehicle_items)/sizeof(g_vehicle_items[0]); break;
         case VORTEX_CATEGORY_WORLD: items = g_world_items; n = sizeof(g_world_items)/sizeof(g_world_items[0]); break;
+        case VORTEX_CATEGORY_STORY_MODE: items = g_story_mode_items; n = sizeof(g_story_mode_items)/sizeof(g_story_mode_items[0]); break;
         case VORTEX_CATEGORY_HEIST: items = g_heist_items; n = sizeof(g_heist_items)/sizeof(g_heist_items[0]); break;
         case VORTEX_CATEGORY_SETTINGS: items = g_settings_items; n = sizeof(g_settings_items)/sizeof(g_settings_items[0]); break;
         case VORTEX_CATEGORY_OUTFITS: items = g_outfit_items; n = sizeof(g_outfit_items)/sizeof(g_outfit_items[0]); break;
