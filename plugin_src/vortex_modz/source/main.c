@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include "vortex_menu.h"
 #include "vortex_render.h"
+#include "vortex_gta_hook.h"
 
 int vortex_input_init(void);
 void vortex_input_shutdown(void);
@@ -28,9 +29,12 @@ VORTEX_EXPORT int32_t plugin_load(int32_t argc, const char *argv[])
     vortex_menu_init();
     const int input_status = vortex_input_init();
     const int render_status = vortex_render_hook_init();
+    const int gta_hook_status = vortex_gta_frame_hook_init();
     vortex_ui_notify_startup(input_status);
     if (render_status != 0)
         vortex_ui_notify_input("VORTEX RENDER: flip hook setup failed");
+    if (gta_hook_status != 0)
+        vortex_ui_notify_input("VORTEX GTA: menu drawing hook unavailable");
     return 0;
 }
 
@@ -38,6 +42,7 @@ VORTEX_EXPORT int32_t plugin_unload(int32_t argc, const char *argv[])
 {
     (void)argc;
     (void)argv;
+    vortex_gta_frame_hook_shutdown();
     vortex_render_hook_shutdown();
     vortex_input_shutdown();
     vortex_menu_close();
