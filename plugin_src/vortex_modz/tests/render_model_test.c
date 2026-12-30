@@ -44,7 +44,7 @@ int main(void)
     assert(vortex_render_build_frame(&frame));
     assert(!frame.visible);
     assert(!frame.submenu);
-    assert(frame.item_count == 14);
+    assert(frame.item_count == 13);
     assert(frame.visible_count == VORTEX_RENDER_VISIBLE_ITEMS);
     assert(frame.selected_item == 0);
     assert(frame.first_item == 0);
