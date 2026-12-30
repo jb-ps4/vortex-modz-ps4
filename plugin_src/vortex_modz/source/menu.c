@@ -6,91 +6,55 @@ static bool g_menu_combo_was_down;
 /* Seren-inspired catalogue, filtered for offline Story Mode.
  * Entries marked unavailable are labels/placeholders until native bindings exist. */
 static const vortex_menu_item_t g_player_items[] = {
-    {"Player information", true},
-    {"God mode", false},
-    {"Restore health and armour", false},
-    {"Wanted level control", false},
-    {"Super jump", false},
-    {"Movement / no-clip", false},
-    {"Run and swim speed", false},
-    {"Give weapons", false},
-    {"Infinite ammunition", false},
-    {"Remove all weapons", false},
-    {"Change player model", false},
-    {"Outfit options", false}
+    {"Player information", true}, {"God mode", false},
+    {"Restore health and armour", false}, {"Wanted level control", false},
+    {"Super jump", false}, {"Movement / no-clip", false},
+    {"Run and swim speed", false}, {"Give weapons", false},
+    {"Infinite ammunition", false}, {"Remove all weapons", false},
+    {"Change player model", false}, {"Outfit options", false}
 };
 static const vortex_menu_item_t g_vehicle_items[] = {
-    {"Vehicle information", true},
-    {"Spawn vehicle", false},
-    {"Repair current vehicle", false},
-    {"Wash current vehicle", false},
-    {"Max vehicle upgrades", false},
-    {"Vehicle god mode", false},
-    {"Custom vehicle colours", false},
-    {"Rainbow vehicle", false},
-    {"Vehicle handling / speed", false},
-    {"Horn boost", false},
-    {"Save vehicle slot", false},
-    {"Clear vehicle slot", false}
+    {"Vehicle information", true}, {"Spawn vehicle", false},
+    {"Repair current vehicle", false}, {"Wash current vehicle", false},
+    {"Max vehicle upgrades", false}, {"Vehicle god mode", false},
+    {"Custom vehicle colours", false}, {"Rainbow vehicle", false},
+    {"Vehicle handling / speed", false}, {"Horn boost", false},
+    {"Save vehicle slot", false}, {"Clear vehicle slot", false}
 };
 static const vortex_menu_item_t g_world_items[] = {
-    {"World information", true},
-    {"Teleport locations", false},
-    {"Custom waypoint teleport", false},
-    {"Weather control", false},
-    {"Time of day", false},
-    {"Gravity options", false},
-    {"Pedestrian options", false},
-    {"Spawn object", false},
-    {"Spawn pedestrian", false},
-    {"Clear spawned entities", false},
-    {"Interior locations", false},
-    {"World time scale", false}
+    {"World information", true}, {"Teleport locations", false},
+    {"Custom waypoint teleport", false}, {"Weather control", false},
+    {"Time of day", false}, {"Gravity options", false},
+    {"Pedestrian options", false}, {"Spawn object", false},
+    {"Spawn pedestrian", false}, {"Clear spawned entities", false},
+    {"Interior locations", false}, {"World time scale", false}
 };
 static const vortex_menu_item_t g_story_mode_items[] = {
     {"Story Mode overview", true},
     {"Money drop (Story Mode)", false},
-    {"Switch character", false},
-    {"Story mission replay", false},
-    {"Strangers and Freaks", false},
-    {"Random events", false},
-    {"Properties and businesses", false},
-    {"Collectibles checklist", false},
-    {"Stock market options", false},
-    {"Story progress", false},
+    {"Switch character", false}, {"Story mission replay", false},
+    {"Strangers and Freaks", false}, {"Random events", false},
+    {"Properties and businesses", false}, {"Collectibles checklist", false},
+    {"Stock market options", false}, {"Story progress", false},
     {"Director Mode", false}
 };
 static const vortex_menu_item_t g_heist_items[] = {
-    {"Story Mode heist information", true},
-    {"Replay available heists", false},
-    {"Heist outfit options", false},
-    {"Heist vehicle options", false},
-    {"Crew / approach information", false},
-    {"Mission state information", false}
+    {"Story Mode heist information", true}, {"Replay available heists", false},
+    {"Heist outfit options", false}, {"Heist vehicle options", false},
+    {"Crew / approach information", false}, {"Mission state information", false}
 };
 static const vortex_menu_item_t g_outfit_items[] = {
-    /* Real names visible in the first page of amethxst.dev/gta-outfit.
-     * Gallery configs/previews are not PS4-native outfit data. */
-    {"Badsport 1 (Female)", false},
-    {"Snow (Male)", false},
-    {"DEVIL (Male)", false},
-    {"DITTY (Male)", false},
-    {"Superior - White (Male)", false},
-    {"Superior - Blue (Male)", false},
-    {"Superior - Green (Male)", false},
-    {"Superior - Orange (Male)", false},
-    {"Superior - Purple (Male)", false},
-    {"Superior - Red (Male)", false},
+    {"Badsport 1 (Female)", false}, {"Snow (Male)", false},
+    {"DEVIL (Male)", false}, {"DITTY (Male)", false},
+    {"Superior - White (Male)", false}, {"Superior - Blue (Male)", false},
+    {"Superior - Green (Male)", false}, {"Superior - Orange (Male)", false},
+    {"Superior - Purple (Male)", false}, {"Superior - Red (Male)", false},
     {"Open outfit gallery website", false}
 };
 static const vortex_menu_item_t g_settings_items[] = {
-    {"Menu position", false},
-    {"Menu scale", false},
-    {"Purple theme", true},
-    {"Button layout", false},
-    {"Notifications", false},
-    {"Save menu settings", false},
-    {"About VORTEX MODZ", true}
+    {"Menu position", false}, {"Menu scale", false}, {"Purple theme", true},
+    {"Button layout", false}, {"Notifications", false},
+    {"Save menu settings", false}, {"About VORTEX MODZ", true}
 };
 
 static const char *const g_category_names[VORTEX_MENU_CATEGORY_COUNT] = {
@@ -100,6 +64,7 @@ static const char *const g_category_names[VORTEX_MENU_CATEGORY_COUNT] = {
 void vortex_menu_init(void)
 {
     g_state.visible = false;
+    g_state.submenu = false;
     g_state.category = VORTEX_CATEGORY_PLAYER;
     g_state.item = 0;
     g_state.status = "VORTEX MODZ ready - Story Mode";
@@ -109,6 +74,7 @@ void vortex_menu_init(void)
 void vortex_menu_toggle(void)
 {
     g_state.visible = !g_state.visible;
+    if (!g_state.visible) g_state.submenu = false;
     g_state.status = g_state.visible ? "Menu opened" : "Menu closed";
     vortex_ui_show_menu();
 }
@@ -124,12 +90,26 @@ void vortex_menu_handle_buttons(uint32_t buttons)
 void vortex_menu_close(void)
 {
     g_state.visible = false;
+    g_state.submenu = false;
     g_state.status = "Menu closed";
+}
+
+void vortex_menu_back(void)
+{
+    if (g_state.submenu) {
+        g_state.submenu = false;
+        g_state.status = "Back to menu";
+    } else {
+        vortex_menu_close();
+        return;
+    }
+    if (g_state.visible) vortex_ui_show_menu();
 }
 
 void vortex_menu_move(int direction)
 {
     size_t count = 0;
+    if (g_state.submenu) return;
     (void)vortex_menu_get_items(g_state.category, &count);
     if (count == 0 || direction == 0) return;
     if (direction > 0) g_state.item = (uint8_t)((g_state.item + 1) % count);
@@ -139,7 +119,7 @@ void vortex_menu_move(int direction)
 
 void vortex_menu_change_category(int direction)
 {
-    if (direction == 0) return;
+    if (direction == 0 || g_state.submenu) return;
     if (direction > 0)
         g_state.category = (uint8_t)((g_state.category + 1) % VORTEX_MENU_CATEGORY_COUNT);
     else
@@ -152,13 +132,15 @@ void vortex_menu_activate(void)
 {
     size_t count = 0;
     const vortex_menu_item_t *items = vortex_menu_get_items(g_state.category, &count);
-    if (!items || g_state.item >= count) return;
-    if (!items[g_state.item].available) {
-        g_state.status = "Story Mode option listed - native action not implemented";
-        vortex_ui_show_menu();
-        return;
-    }
-    g_state.status = "Information option selected";
+    if (g_state.submenu || !items || g_state.item >= count) return;
+
+    g_state.submenu = true;
+    if (!items[g_state.item].available)
+        g_state.status = "Not implemented yet - no game action was run";
+    else if (g_state.category == VORTEX_CATEGORY_STORY_MODE)
+        g_state.status = "Story Mode overview - offline single-player";
+    else
+        g_state.status = "Information panel - no game changes";
     vortex_ui_show_menu();
 }
 
