@@ -8,6 +8,7 @@ on:
       - "chatgpt/**"
       - "fix/**"
       - "feature/videoout-buffer-capture"
+      - "feature/**"
   pull_request:
     branches:
       - main
