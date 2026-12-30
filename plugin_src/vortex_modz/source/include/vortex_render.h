@@ -11,9 +11,12 @@ extern "C" {
 
 typedef struct {
     bool visible;
+    bool submenu;
     const char *title;
     const char *category;
     const char *status;
+    const char *selected_name;
+    bool selected_available;
     size_t item_count;
     size_t first_item;
     size_t visible_count;
@@ -24,8 +27,7 @@ typedef struct {
 
 bool vortex_render_build_frame(vortex_render_frame_t *out);
 
-/* GTA-native UI bridge. Callbacks must invoke DRAW_RECT and the SET_TEXT /
- * END_TEXT native sequence from a valid GTA script-thread context. */
+/* Callbacks must invoke GTA UI natives from a valid game script-thread context. */
 typedef struct {
     void *context;
     void (*draw_rect)(void *context, float x, float y, float width, float height,
@@ -50,7 +52,6 @@ typedef struct {
     bool videoout_hook_installed;
 } vortex_render_hook_stats_t;
 
-/* Pass-through frame-flip observers and VideoOut registration metadata only. */
 int vortex_render_hook_init(void);
 void vortex_render_hook_shutdown(void);
 vortex_render_hook_stats_t vortex_render_hook_get_stats(void);
