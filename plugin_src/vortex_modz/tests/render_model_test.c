@@ -74,6 +74,15 @@ int main(void)
     assert(frame.selected_item == 0);
     assert(frame.first_item == 0);
 
+    vortex_menu_change_category(1); /* WORLD */
+    vortex_menu_change_category(1); /* STORY MODE */
+    assert(vortex_render_build_frame(&frame));
+    assert(strcmp(frame.category, "STORY MODE") == 0);
+    assert(frame.item_count == 10);
+    assert(strcmp(frame.item_names[0], "Story Mode overview") == 0);
+    assert(frame.item_available[0]);
+    assert(!frame.item_available[1]);
+
     puts("VORTEX render-model and GTA UI adapter tests passed");
     return 0;
 }
