@@ -43,6 +43,7 @@ int main(void)
     vortex_menu_init();
     assert(vortex_render_build_frame(&frame));
     assert(!frame.visible);
+    assert(!frame.submenu);
     assert(frame.item_count == 12);
     assert(frame.visible_count == VORTEX_RENDER_VISIBLE_ITEMS);
     assert(frame.selected_item == 0);
@@ -81,8 +82,28 @@ int main(void)
     assert(frame.item_count == 11);
     assert(strcmp(frame.item_names[0], "Story Mode overview") == 0);
     assert(frame.item_available[0]);
-    assert(!frame.item_available[1]);
 
-    puts("VORTEX render-model and GTA UI adapter tests passed");
+    /* X opens a real detail view; Circle returns to the category list. */
+    vortex_menu_activate();
+    assert(vortex_render_build_frame(&frame));
+    assert(frame.submenu);
+    assert(strcmp(frame.selected_name, "Story Mode overview") == 0);
+    assert(vortex_render_draw_gta_ui(&api));
+    vortex_menu_back();
+    assert(vortex_render_build_frame(&frame));
+    assert(!frame.submenu);
+    assert(frame.selected_item == 0);
+
+    /* Money Drop opens its detail page but remains explicitly unavailable. */
+    vortex_menu_move(1);
+    vortex_menu_activate();
+    assert(vortex_render_build_frame(&frame));
+    assert(frame.submenu);
+    assert(strcmp(frame.selected_name, "Money drop (Story Mode)") == 0);
+    assert(!frame.selected_available);
+    assert(strstr(frame.status, "Not implemented") != NULL);
+    vortex_menu_back();
+
+    puts("VORTEX render-model, detail-view and GTA UI adapter tests passed");
     return 0;
 }
