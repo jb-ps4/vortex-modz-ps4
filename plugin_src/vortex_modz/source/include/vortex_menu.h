@@ -52,6 +52,8 @@ void vortex_menu_back(void);
 void vortex_menu_move(int direction);
 void vortex_menu_change_category(int direction);
 void vortex_menu_activate(void);
+uint32_t vortex_menu_take_action(void);
+void vortex_menu_set_status(const char *status);
 /* A rising L1+R1 chord toggles the menu once per press. */
 void vortex_menu_handle_buttons(uint32_t buttons);
 vortex_menu_state_t vortex_menu_get_state(void);
